@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chai Empire: Tapri to Franchise</title>
+<style>
+:root{--ink:#27170f;--cream:#fff3d8;--gold:#ffca65;--orange:#ef8739;--green:#315b43;--panel:#fff9ec}
+*{box-sizing:border-box}body{margin:0;background:#21150f;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;font-weight:800;color:#27170f;background:linear-gradient(#ffd77e,#f2a642);box-shadow:0 3px 0 #a75b22;transition:transform .12s,filter .12s}button:hover{filter:brightness(1.06);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:none}button.secondary{background:#e8dfca;box-shadow:0 3px 0 #a89b80}button.green{background:linear-gradient(#a9d58e,#5e9b62);box-shadow:0 3px 0 #38623c}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#game{max-width:1200px;margin:auto;min-height:100vh;background:#3a2519;overflow:hidden;position:relative;box-shadow:0 0 60px #0008}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#24170f;color:#ffe6b5;border-bottom:1px solid #76502c}
+.brand{font-weight:1000;letter-spacing:.04em;font-size:clamp(17px,3vw,24px)}.brand span{color:#ffc45d}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#4b3020;border:1px solid #80562f;padding:6px 10px;border-radius:99px;font-size:13px;color:#ffe7bd;font-weight:800}
+#sceneWrap{position:relative;background:#eaa45c}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:65vh;object-fit:cover}
+#sign{position:absolute;top:17%;left:50%;transform:translateX(-50%);width:min(55%,560px);text-align:center;pointer-events:none;padding:8px 16px;border:5px ridge #a86a2e;border-radius:9px;background:linear-gradient(110deg,#432517,#714326,#382014);color:#ffe3a0;text-shadow:0 0 5px #ffb22e,0 0 13px #ff9a1c,2px 2px #32150b;box-shadow:0 0 18px #ffb34788,inset 0 0 12px #e9a54b55;font-weight:1000;font-size:clamp(14px,2.6vw,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sign.neon{background:#151b2b;border-color:#6b7caa;color:#a8f6ff;text-shadow:0 0 5px #5deaff,0 0 18px #32dfff;box-shadow:0 0 22px #37dfff99,inset 0 0 15px #315c8d}
+#hud{position:absolute;left:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;max-width:70%}.hudtag{background:#24170edc;color:#ffe9c3;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:800}
+#eventToast{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:#fff0c8;color:#4a2714;border:2px solid #d78a35;border-radius:12px;padding:8px 14px;font-weight:900;box-shadow:0 4px 18px #0004;text-align:center;max-width:85%;opacity:0;transition:opacity .25s;pointer-events:none}
+#actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px;background:#291a12}
+.action{min-height:58px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(11px,1.6vw,15px);border-radius:13px}.key{background:#4c2d1b;color:#ffdfa1;border:1px solid #b77a3e;padding:3px 7px;border-radius:7px}
+#lower{padding:12px 16px;background:#f7e8c9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#queue{font-weight:800;color:#55321d;font-size:13px}.muted{color:#7c6652;font-size:12px}
+#overlay{position:absolute;inset:0;background:linear-gradient(120deg,#1d140eeF,#2c1b12eF);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.card{width:min(760px,100%);max-height:92%;overflow:auto;background:var(--panel);border:3px solid #d49a4d;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 60px #0008}
+h1{margin:0 0 8px;font-size:clamp(28px,5vw,48px);line-height:1.04;color:#633719}h2{margin:0 0 10px;color:#61391f}p{line-height:1.5}.field{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.field input{flex:1;min-width:190px;padding:12px;border:2px solid #d7b98c;border-radius:11px;background:#fffdf6;color:#3b2417;font-weight:700}
+.big{font-size:17px;padding:14px 22px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button.active{background:#315b43;color:white;box-shadow:0 3px 0 #193c28}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.item{background:#fffdf7;border:1px solid #e0caa6;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:7px}.item strong{color:#60371c}.item small{color:#78634d;line-height:1.35}.item button{margin-top:auto}.item .equipped{background:#d9e8ce;box-shadow:0 3px 0 #8ba87a}
+#toast{position:absolute;z-index:9;bottom:95px;left:50%;transform:translateX(-50%);background:#24170f;color:#ffe7b5;border:1px solid #c18a44;padding:9px 14px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;font-weight:800}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.stats{justify-content:flex-start}.action{padding:8px 4px;flex-direction:column;min-height:70px}#sign{top:18%;width:68%}#hud{max-width:85%}#eventToast{top:5%;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="game">
+<header><div class="brand">☕ CHAI <span>EMPIRE</span> <small style="font-size:11px;color:#d8b98c">TAPRI TO FRANCHISE</small></div>
+<div class="stats"><div class="pill" id="money">₹ 500</div><div class="pill" id="day">DAY 1</div><div class="pill" id="rank">ROADSIDE TAPRI</div><div class="pill" id="clock">60s</div><button class="secondary" id="soundBtn" title="Toggle sound">🔊 Sound ON</button></div></header>
+<div id="sceneWrap"><canvas id="c" width="960" height="540" aria-label="Illustrated Indian chai stall game scene"></canvas><div id="sign">Apna Chai Junction</div><div id="hud"><span class="hudtag" id="combo">⚡ Rush x1</span><span class="hudtag" id="served">Served: 0</span></div><div id="eventToast"></div></div>
+<div id="actions">
+<button class="action" data-item="cut"><span class="key">Q</span> ☕ Cutting Chai</button>
+<button class="action" data-item="masala"><span class="key">W</span> 🍵 Masala Chai</button>
+<button class="action" data-item="samosa"><span class="key">E</span> 🥟 Samosa</button>
+<button class="action" data-item="combo"><span class="key">R</span> 🍵 + 🥟 Combo</button>
+</div>
+<div id="lower"><div id="queue">Customers are arriving…</div><div class="muted">Serve the front-most matching order. Q / W / E / R</div><button class="secondary" id="studioBtn" style="display:none">🏪 Business & Interior Studio</button></div>
+<div id="overlay">
+<div class="card" id="startCard">
+<div class="muted" style="font-weight:900;letter-spacing:.14em">YOUR STREET. YOUR BRAND. YOUR EMPIRE.</div>
+<h1>Chai Empire:<br><span style="color:#dc8737">Tapri to Franchise</span></h1>
+<p>Build a neighbourhood favourite, serve the evening rush, reinvest your profits and grow from a roadside tapri to a flagship franchise.</p>
+<div class="field"><input id="shopNameInput" maxlength="30" value="Apna Chai Junction" aria-label="Shop name"><button class="secondary" id="previewName">Preview sign</button></div>
+<div style="background:#3a2114;color:#ffe0a0;text-align:center;padding:14px;border-radius:12px;font-size:22px;font-weight:1000;text-shadow:0 0 12px #ff9e30" id="previewBoard">Apna Chai Junction</div>
+<div class="row" style="margin-top:18px"><button class="big" id="openBtn">🚩 OPEN SHOP (PLAY)</button><span class="muted">60-second shifts • upgrades • random events</span></div>
+</div>
+</div>
+<div id="toast"></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), canvas=$('c'),ctx=canvas.getContext('2d',{alpha:false});
+const W=960,H=540,MAX_PARTICLES=80;
+let state='start',money=500,day=1,seconds=60,last=0,spawnT=0,serveT=0,combo=1,comboTimer=0,served=0,revenue=0,tips=0,orders=[],particles=[],floaters=[],customers=[],soundOn=true,audio=null,helperClock=0,toastTimer=0,event={name:'Evening Rush',type:'normal'},vlogger=false;
+let shopName='Apna Chai Junction',rank=0,upgrades={speed:0,ingredients:0,helper:false};
+const tiers=['Roadside Tapri','Nukkad Cafe','Heritage Chai Lounge','Airport Flagship'];
+const themes=[
+{id:'bamboo',name:'Rustic Bamboo',cost:350,desc:'Bamboo walls and woven counter. +3% patience.',bonus:{patience:3},color:'#927344'},
+{id:'truck',name:'Colorful Truck-Art Desi Pop',cost:600,desc:'Painted truck-art patterns. +5% tips.',bonus:{tips:5},color:'#b84c37'},
+{id:'wood',name:'Warm Wood Cafe',cost:900,desc:'Polished wood and warm ambience. +5% patience.',bonus:{patience:5},color:'#71452b'},
+{id:'marble',name:'Royal Marble',cost:1600,desc:'Premium marble finish. +8% tips.',bonus:{tips:8},color:'#c5c3b7'}];
+const decor=[
+{id:'marigold',name:'Hanging Marigold Garlands',cost:250,desc:'+3% tips',bonus:{tips:3}},
+{id:'fairy',name:'Warm Fairy String Lights',cost:400,desc:'+4% tips',bonus:{tips:4}},
+{id:'neon',name:"Glowing 'CHAI' Neon Sign",cost:500,desc:'+3% patience',bonus:{patience:3}},
+{id:'fan',name:'Spinning Ceiling Fan',cost:650,desc:'+6% patience',bonus:{patience:6}},
+{id:'samovar',name:'Brass Samovar Kettle',cost:850,desc:'+5% tips',bonus:{tips:5}}];
+let owned=new Set(['bamboo']),equipped={theme:'bamboo',decor:[]};
+const products={cut:{label:'Cutting Chai',price:35,prep:.75},masala:{label:'Masala Chai',price:55,prep:1.05},samosa:{label:'Samosa',price:30,prep:.65},combo:{label:'Chai + Samosa Combo',price:80,prep:1.25}};
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function updateUI(){ $('money').textContent='₹ '+Math.floor(money);$('day').textContent='DAY '+day;$('rank').textContent=tiers[rank].toUpperCase();$('clock').textContent=Math.ceil(seconds)+'s';$('combo').textContent='⚡ Rush x'+combo;$('served').textContent='Served: '+served;$('studioBtn').style.display=state==='studio'?'none':(state==='between'?'inline-block':'none');$('sign').textContent=shopName;$('sign').classList.toggle('neon',equipped.decor.includes('neon'));}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1600)}
+function setEvent(){let e=[{name:'Rainy Evening Rush: 2x Chai Orders',type:'rain'},{name:'Office Peak Hour: Fast Tips',type:'office'},{name:'VIP Food Vlogger Visit: ₹3,000 Bonus',type:'vlog'},{name:'Festival Evening: Happy Customers',type:'fest'}];event=e[Math.floor(Math.random()*e.length)];vlogger=event.type==='vlog';$('eventToast').textContent=event.name;$('eventToast').style.opacity=1;setTimeout(()=>$('eventToast').style.opacity=0,3500);}
+function startDay(){state='play';seconds=60;spawnT=.2;serveT=0;combo=1;comboTimer=0;served=0;revenue=0;tips=0;orders=[];customers=[];particles=[];floaters=[];helperClock=0;setEvent();$('overlay').style.display='none';$('studioBtn').style.display='none';for(let i=0;i<3;i++)spawnCustomer();updateUI();}
+function endDay(){state='between';$('overlay').style.display='flex';$('overlay').innerHTML=`<div class="card"><div class="muted">DAY ${day} COMPLETE</div><h1>Shift Report</h1><div class="items"><div class="item"><strong>₹${revenue}</strong><small>Sales revenue</small></div><div class="item"><strong>₹${tips}</strong><small>Tips earned</small></div><div class="item"><strong>${served}</strong><small>Customers served</small></div><div class="item"><strong>₹${Math.floor(money)}</strong><small>Available cash</small></div></div><p>${served>=12?'Excellent rush management! Your reputation is growing.':'Every shift is a chance to improve. Upgrade your shop and keep serving.'}</p><div class="row"><button id="openStudio" class="big">🏪 Business & Interior Studio</button><button id="nextDay" class="big green">Start Day ${day+1} →</button></div></div>`;$('openStudio').onclick=showStudio;$('nextDay').onclick=()=>{day++;startDay();};updateUI();}
+function spawnCustomer(){if(orders.length>=7)return;let keys=Object.keys(products),k=keys[Math.floor(Math.random()*keys.length)];if(event.type==='rain'&&Math.random()<.5)k=Math.random()<.75?'cut':'masala';let patience=rand(9,15)+(bonus('patience')/10);let o={id:Math.random(),item:k,patience,max:patience,x:rand(770,870),y:rand(365,390),vip:false};if(vlogger&&!orders.some(x=>x.vip)&&Math.random()<.24)o={...o,item:'combo',patience:20,max:20,vip:true};orders.push(o);customers.push(o);}
+function bonus(type){let n=0;for(let d of decor)if(equipped.decor.includes(d.id)&&d.bonus[type])n+=d.bonus[type];let th=themes.find(x=>x.id===equipped.theme);return n+(th?.bonus[type]||0);}
+function audioInit(){if(!soundOn)return;try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();}if(audio.state==='suspended')audio.resume();}catch(e){}}
+function beep(freq=500,dur=.08,wave='sine',gain=.035){if(!soundOn)return;audioInit();if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(gain,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur);}
+function particle(x,y,color,text='',vx=0,vy=-1){if(particles.length>=MAX_PARTICLES)return;particles.push({x,y,vx,vy,life:1,color,text,size:rand(2,5)});}
+function serve(k){if(state!=='play')return;let idx=orders.findIndex(o=>o.item===k);if(idx<0){toast('No matching order at the counter!');beep(170,.06,'triangle',.018);return;}let o=orders.splice(idx,1)[0];customers=customers.filter(c=>c!==o);let p=products[k],base=p.price+upgrades.ingredients*5,tip=Math.round(base*(.06+Math.min(combo,6)*.012+bonus('tips')/100)*(event.type==='office'?2:1));if(o.vip){tip+=3000;toast('VLOGGER VIP! ₹3,000 bonus!');}let earned=base+tip;money+=earned;revenue+=base;tips+=tip;served++;comboTimer=4.2;combo=Math.min(8,combo+1);let px=620,py=370;for(let i=0;i<9;i++)particle(px+rand(-25,25),py+rand(-10,10),i%2?'#ffda75':'#fff2bd');floaters.push({x:px,y:py-25,text:'+₹'+earned,life:1});beep(650,.08);setTimeout(()=>beep(850,.09),65);serveT=.2;updateUI();if(orders.length<4)spawnCustomer();}
+function showStudio(){state='studio';$('overlay').style.display='flex';let tab='ops';renderStudio();}
+function renderStudio(){let isOps=studioTab==='ops';$('overlay').innerHTML=`<div class="card"><div class="row"><div><div class="muted">BUSINESS MANAGEMENT</div><h2>Business & Interior Studio</h2></div><div class="pill">Cash: ₹${Math.floor(money)}</div></div><div class="tabs"><button id="opsTab" class="${isOps?'active':''}">A · Business Operations</button><button id="interiorTab" class="${!isOps?'active':''}">B · Customize Shop</button></div><div id="studioContent"></div><div class="row" style="margin-top:16px"><span class="muted">Your upgrades remain equipped across every shift.</span><button class="green" id="returnGame">Back to Business Menu</button></div></div>`;$('opsTab').onclick=()=>{studioTab='ops';renderStudio();};$('interiorTab').onclick=()=>{studioTab='interior';renderStudio();};$('returnGame').onclick=()=>{state='between';endDay();};let host=$('studioContent');if(isOps){host.innerHTML=`<div class="items">
+${opCard('speed','Faster Kettle & Kadhai','Reduces service cooldown by 12% per level.',350,upgrades.speed,3)}
+${opCard('ingredients','Premium Masala & Ingredients','Adds ₹5 to each order per level.',450,upgrades.ingredients,4)}
+<div class="item"><strong>Hire Chotu Helper</strong><small>An animated helper automatically serves basic Cutting Chai every few seconds.</small><b>${upgrades.helper?'Hired':'₹700'}</b><button id="helperBuy" ${upgrades.helper?'disabled':''}>${upgrades.helper?'Already hired':'Hire Chotu'}</button></div>
+<div class="item"><strong>Franchise Expansion</strong><small>Current: ${tiers[rank]}. Expand to the next business tier.</small><b>${rank===3?'MAX TIER':'₹'+[0,1500,4000,9000][rank+1]}</b><button id="rankBuy" ${rank===3?'disabled':''}>${rank===3?'Maximum reached':'Expand business'}</button></div></div>`;let hb=$('helperBuy');if(hb)hb.onclick=()=>{if(money>=700&&!upgrades.helper){money-=700;upgrades.helper=true;toast('Chotu joined your team!');renderStudio();updateUI();}else toast('Not enough Rupees');};let rb=$('rankBuy');if(rb)rb.onclick=()=>{let cost=[0,1500,4000,9000][rank+1];if(rank<3&&money>=cost){money-=cost;rank++;toast('Welcome to '+tiers[rank]+'!');renderStudio();updateUI();}else toast('Not enough Rupees');};}else{host.innerHTML=`<p class="muted">Buy once, then equip your favourite look. Each upgrade changes the live stall scene and adds a small service bonus.</p><h3>Wall & Counter Themes</h3><div class="items">${themes.map(x=>interiorCard(x,'theme')).join('')}</div><h3 style="margin-top:16px">Decor & Lighting</h3><div class="items">${decor.map(x=>interiorCard(x,'decor')).join('')}</div>`;host.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy,b.dataset.kind));host.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip,b.dataset.kind));}}
+let studioTab='ops';
+function opCard(id,title,desc,cost,level,max){return `<div class="item"><strong>${title}</strong><small>${desc}</small><b>Level ${level}/${max} · ₹${cost+level*250}</b><button data-op="${id}" ${level>=max?'disabled':''}>${level>=max?'Max level':'Upgrade'}</button></div>`;}
+function interiorCard(x,kind){let has=owned.has(x.id),on=kind==='theme'?equipped.theme===x.id:equipped.decor.includes(x.id);return `<div class="item"><strong>${x.name}</strong><small>${x.desc}</small><b>${has?'Owned':'₹'+x.cost}</b>${has?`<button class="${on?'equipped':''}" data-equip="${x.id}" data-kind="${kind}">${on?'✓ Equipped':'Equip'}</button>`:`<button data-buy="${x.id}" data-kind="${kind}">Buy upgrade</button>`}</div>`;}
+function buyItem(id,kind){let x=[...themes,...decor].find(a=>a.id===id);if(!x||money<x.cost){toast('Not enough Rupees');return;}money-=x.cost;owned.add(id);if(kind==='theme')equipped.theme=id;else equipped.decor.push(id);toast(x.name+' purchased and equipped!');renderStudio();updateUI();}
+function equipItem(id,kind){if(kind==='theme')equipped.theme=id;else if(!equipped.decor.includes(id))equipped.decor.push(id);else equipped.decor=equipped.decor.filter(x=>x!==id);renderStudio();updateUI();}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-op]');if(!b)return;let id=b.dataset.op,cost=id==='speed'?350+upgrades.speed*250:450+upgrades.ingredients*250;if(money<cost){toast('Not enough Rupees');return;}money-=cost;upgrades[id]++;toast('Upgrade installed!');renderStudio();updateUI();});
+$('shopNameInput').addEventListener('input',e=>{shopName=e.target.value.trim()||'Your Chai Shop';$('previewBoard').textContent=shopName;});$('previewName').onclick=()=>toast('Signboard preview updated');$('openBtn').onclick=()=>{shopName=$('shopNameInput').value.trim()||'Your Chai Shop';updateUI();audioInit();startDay();};$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';if(soundOn)audioInit();};document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>serve(b.dataset.item));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;let m={q:'cut',w:'masala',e:'samosa',r:'combo'};if(m[e.key.toLowerCase()])serve(m[e.key.toLowerCase()]);});
+function drawBackground(t){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ef9c62');g.addColorStop(.55,'#f6bd78');g.addColorStop(1,'#4a3025');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#f9d28a';ctx.beginPath();ctx.arc(760,105,50,0,Math.PI*2);ctx.fill();for(let i=0;i<10;i++){let x=i*105-10,h=randSeed(i)*95+100;ctx.fillStyle=i%2?'#61483f':'#735043';ctx.fillRect(x,205-h,85,h);ctx.fillStyle='#f5bd68';for(let j=0;j<5;j++)ctx.fillRect(x+12+(j%2)*30,220-h+Math.floor(j/2)*28,9,12);}ctx.fillStyle='#39271e';ctx.fillRect(0,330,W,210);ctx.fillStyle='#5d4030';ctx.fillRect(0,420,W,120);ctx.fillStyle='#d69a52';for(let x=30;x<950;x+=180){ctx.fillRect(x,185,6,160);ctx.fillStyle='#ffd37c';ctx.beginPath();ctx.arc(x+3,185,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d69a52';}
+let ax=((t*.035)%1)*1200-150;ctx.fillStyle='#e3a12e';ctx.fillRect(ax,360,110,45);ctx.fillStyle='#2a2823';ctx.fillRect(ax+12,394,24,12);ctx.fillRect(ax+75,394,24,12);ctx.fillStyle='#fff2b7';ctx.fillRect(ax+95,369,10,8);
+}
+function randSeed(n){let x=Math.sin(n*9283)*43758;return x-Math.floor(x);}
+function drawShop(t){let wall=themes.find(x=>x.id===equipped.theme)?.color||'#927344';ctx.fillStyle=wall;ctx.fillRect(225,245,510,180);ctx.fillStyle='#4c2b18';ctx.fillRect(210,405,550,28);ctx.fillStyle='#a96532';ctx.fillRect(235,420,500,60);ctx.fillStyle='#382016';ctx.fillRect(250,475,18,45);ctx.fillRect(700,475,18,45);
+if(equipped.theme==='truck'){for(let x=240;x<730;x+=48){ctx.fillStyle=['#efc14f','#d84c3b','#3d83a5','#e9e0b0'][Math.floor(x/48)%4];ctx.fillRect(x,250,24,145);ctx.fillStyle='#fff2c6';ctx.beginPath();ctx.arc(x+12,275,6,0,7);ctx.fill();}}if(equipped.theme==='marble'){ctx.strokeStyle='#eee9dc';ctx.lineWidth=3;for(let x=250;x<720;x+=80){ctx.beginPath();ctx.moveTo(x,250);ctx.lineTo(x+45,420);ctx.stroke();}}
+ctx.fillStyle='#2b211a';ctx.fillRect(270,320,430,90);ctx.fillStyle='#d18a40';ctx.fillRect(285,335,400,60);ctx.fillStyle='#f8d38a';ctx.fillRect(300,350,70,25);ctx.fillRect(390,350,70,25);ctx.fillRect(480,350,70,25);ctx.fillRect(570,350,90,25);
+ctx.fillStyle='#b9a27d';ctx.fillRect(430,270,85,70);ctx.fillStyle='#b87a37';ctx.beginPath();ctx.arc(472,270,38,Math.PI,0);ctx.fill();ctx.fillStyle='#f4c77b';ctx.fillRect(440,310,65,7);ctx.fillStyle='#f4b75c';ctx.fillRect(610,365,55,25);for(let i=0;i<5;i++){ctx.fillStyle='#c47b36';ctx.beginPath();ctx.ellipse(618+i*9,366,7,5,0,0,7);ctx.fill();}
+ctx.fillStyle='#f2d5a1';ctx.fillRect(535,370,28,20);ctx.fillStyle='#a85e2d';ctx.fillRect(538,355,22,16);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(549,355);ctx.quadraticCurveTo(540,333,550,324+Math.sin(t*3)*4);ctx.stroke();
+if(equipped.decor.includes('marigold')){for(let x=255;x<720;x+=26){ctx.fillStyle='#ef9a25';ctx.beginPath();ctx.arc(x,252+Math.sin(x)*3,8,0,7);ctx.fill();}}
+if(equipped.decor.includes('fairy')){for(let x=250;x<730;x+=32){ctx.fillStyle='#ffdf83';ctx.beginPath();ctx.arc(x,242+Math.sin(x*.03)*9,4,0,7);ctx.fill();}}
+if(equipped.decor.includes('neon')){ctx.fillStyle='#8ff4ff';ctx.font='bold 30px system-ui';ctx.shadowColor='#4deaff';ctx.shadowBlur=16;ctx.fillText('CHAI',590,300);ctx.shadowBlur=0;}
+if(equipped.decor.includes('fan')){ctx.save();ctx.translate(480,235);ctx.rotate(t*5);ctx.fillStyle='#3b2b20';for(let i=0;i<3;i++){ctx.rotate(Math.PI*2/3);ctx.fillRect(-5,-55,10,52);}ctx.restore();ctx.fillStyle='#24160f';ctx.beginPath();ctx.arc(480,235,7,0,7);ctx.fill();}
+if(equipped.decor.includes('samovar')){ctx.fillStyle='#c58b35';ctx.beginPath();ctx.ellipse(340,330,22,28,0,0,7);ctx.fill();ctx.fillStyle='#ffe39a';ctx.fillRect(336,300,8,9);}
+drawPerson(475,370,'#b64e30',t);if(upgrades.helper)drawPerson(655,378,'#387c59',t+1);
+}
+function drawPerson(x,y,shirt,t){ctx.fillStyle='#352017';ctx.beginPath();ctx.arc(x,y-72,23,0,7);ctx.fill();ctx.fillStyle='#b9774b';ctx.beginPath();ctx.arc(x,y-75,18,0,7);ctx.fill();ctx.fillStyle=shirt;ctx.fillRect(x-23,y-53,46,62);ctx.strokeStyle='#b9774b';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x-18,y-42);ctx.lineTo(x-42,y-8);ctx.moveTo(x+18,y-42);ctx.lineTo(x+38,y-12+Math.sin(t*5)*4);ctx.stroke();ctx.fillStyle='#3a2117';ctx.fillRect(x-17,y+8,14,30);ctx.fillRect(x+4,y+8,14,30);}
+function drawCustomers(t){orders.forEach((o,i)=>{let x=790+i*22,y=365+i*4;ctx.fillStyle=o.vip?'#713b8d':['#315e7a','#3e7b58','#a84c3a'][i%3];ctx.beginPath();ctx.arc(x,y-42,16,0,7);ctx.fill();ctx.fillStyle='#b97950';ctx.beginPath();ctx.arc(x,y-44,12,0,7);ctx.fill();ctx.fillStyle='#fff1d1';ctx.font='bold 12px system-ui';ctx.fillText(products[o.item].label.slice(0,10),x-32,y-67);ctx.fillStyle='#42251a';ctx.fillRect(x-13,y-27,26,42);ctx.fillStyle='#f7d88f';ctx.fillRect(x-13,y+17,26,4);ctx.fillStyle='#d24d36';ctx.fillRect(x-13,y+17,26*o.patience/o.max,4);});}
+function render(t){drawBackground(t);drawShop(t);drawCustomers(t);particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();});ctx.globalAlpha=1;floaters.forEach(f=>{ctx.globalAlpha=f.life;ctx.fillStyle='#fff4a5';ctx.font='bold 22px system-ui';ctx.fillText(f.text,f.x,f.y);});ctx.globalAlpha=1;}
+function loop(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(state==='play'){seconds-=dt;spawnT-=dt;if(spawnT<=0){spawnCustomer();spawnT=rand(2.3,4.5);}if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=1;}orders.forEach(o=>o.patience-=dt*(event.type==='office'?1.2:1));let expired=orders.filter(o=>o.patience<=0);if(expired.length){orders=orders.filter(o=>o.patience>0);customers=orders.slice();combo=1;}if(upgrades.helper){helperClock+=dt;if(helperClock>5.5){helperClock=0;let i=orders.findIndex(o=>o.item==='cut');if(i>=0){let o=orders.splice(i,1)[0];customers=orders.slice();money+=products.cut.price;revenue+=products.cut.price;served++;particle(620,360,'#f8d57d');floaters.push({x:620,y:340,text:'+₹35 Chotu',life:1});}}}if(seconds<=0)endDay();updateUI();}
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=dt*1.2;});particles=particles.filter(p=>p.life>0);floaters.forEach(f=>{f.y-=25*dt;f.life-=dt*.65;});floaters=floaters.filter(f=>f.life>0);render(now/1000);requestAnimationFrame(loop);}
+$('studioBtn').onclick=showStudio;updateUI();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
