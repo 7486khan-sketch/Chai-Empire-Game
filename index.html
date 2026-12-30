@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chai Empire: Tapri to Franchise</title>
+#owner3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 2;
+  }
+ #ownerControls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 3;
+  color: white;
+  background: #24170edc;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  pointer-events: none;
+  }
 <style>
 :root{--ink:#27170f;--cream:#fff3d8;--gold:#ffca65;--orange:#ef8739;--green:#315b43;--panel:#fff9ec}
 *{box-sizing:border-box}body{margin:0;background:#21150f;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -34,7 +53,11 @@ h1{margin:0 0 8px;font-size:clamp(28px,5vw,48px);line-height:1.04;color:#633719}
 <div id="game">
 <header><div class="brand">☕ CHAI <span>EMPIRE</span> <small style="font-size:11px;color:#d8b98c">TAPRI TO FRANCHISE</small></div>
 <div class="stats"><div class="pill" id="money">₹ 500</div><div class="pill" id="day">DAY 1</div><div class="pill" id="rank">ROADSIDE TAPRI</div><div class="pill" id="clock">60s</div><button class="secondary" id="soundBtn" title="Toggle sound">🔊 Sound ON</button></div></header>
-<div id="sceneWrap"><canvas id="c" width="960" height="540" aria-label="Illustrated Indian chai stall game scene"></canvas><div id="sign">Apna Chai Junction</div><div id="hud"><span class="hudtag" id="combo">⚡ Rush x1</span><span class="hudtag" id="served">Served: 0</span></div><div id="eventToast"></div></div>
+<div id="sceneWrap"><canvas id="owner3d"></canvas>
+  <div id="ownerControls">
+        OWNER CONTROLS: WASD / ARROW KEYS 
+  </div> 
+  <canvas id="c" width="960" height="540" aria-label="Illustrated Indian chai stall game scene"></canvas><div id="sign">Apna Chai Junction</div><div id="hud"><span class="hudtag" id="combo">⚡ Rush x1</span><span class="hudtag" id="served">Served: 0</span></div><div id="eventToast"></div></div>
 <div id="actions">
 <button class="action" data-item="cut"><span class="key">Q</span> ☕ Cutting Chai</button>
 <button class="action" data-item="masala"><span class="key">W</span> 🍵 Masala Chai</button>
@@ -123,6 +146,6 @@ function loop(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(state==='
 particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=dt*1.2;});particles=particles.filter(p=>p.life>0);floaters.forEach(f=>{f.y-=25*dt;f.life-=dt*.65;});floaters=floaters.filter(f=>f.life>0);render(now/1000);requestAnimationFrame(loop);}
 $('studioBtn').onclick=showStudio;updateUI();requestAnimationFrame(loop);
 })();
-</script>
+</script>  
 </body>
 </html>
